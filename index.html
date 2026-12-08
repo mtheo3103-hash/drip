@@ -380,3 +380,627 @@
       background-color: rgba(5, 8, 6, 0.72);
       color: #ffffff;
       font-size: 14.5px;
+      transition: all 0.2s ease;
+      font-family: inherit;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent-2);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+    }
+
+    .btn-primary {
+      position: relative;
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent) 0%, #2563eb 100%);
+      color: #ffffff;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+      transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+      overflow: hidden;
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -120%;
+      width: 60%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.55s ease;
+    }
+
+    .btn-primary:hover:not(:disabled)::after {
+      left: 160%;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(96, 165, 250, 0.42);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    #status {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--accent-2);
+      min-height: 18px;
+    }
+
+    #status.error {
+      color: #f87171;
+    }
+
+    .result-box {
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: none;
+    }
+
+    .preview-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .preview-row img {
+      width: 118px;
+      height: 66px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .preview-row h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.35;
+    }
+
+    .terminal-window {
+      margin-top: 22px;
+      background: #020403;
+      border: 1px solid rgba(96, 165, 250, 0.2);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      height: 168px;
+    }
+
+    .terminal-header {
+      background: #101512;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    .terminal-buttons {
+      display: flex;
+      gap: 7px;
+    }
+
+    .terminal-btn {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .btn-red { background: #ff5f56; }
+    .btn-yellow { background: #ffbd2e; }
+    .btn-green { background: #27c93f; }
+
+    .terminal-title {
+      font-size: 11px;
+      color: #6b7a70;
+      font-family: 'Fira Code', monospace;
+    }
+
+    .terminal-body {
+      padding: 12px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11px;
+      color: #9fb0a5;
+      overflow-y: auto;
+      flex-grow: 1;
+      line-height: 1.5;
+    }
+
+    .log-time { color: #5f6e65; }
+    .log-info { color: var(--accent-2); }
+    .log-warn { color: #ffbd2e; }
+
+    .info-section {
+      position: relative;
+      z-index: 1;
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 40px 24px 80px;
+    }
+
+    .section-heading {
+      text-align: center;
+      margin-bottom: 42px;
+    }
+
+    .section-heading span {
+      display: inline-block;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1.4px;
+      color: var(--accent-2);
+      margin-bottom: 10px;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    .section-heading p {
+      max-width: 620px;
+      margin: 0 auto;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .bento-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      backdrop-filter: blur(14px);
+      transform-style: preserve-3d;
+      transition: transform 0.16s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .bento-card:hover {
+      border-color: rgba(96, 165, 250, 0.35);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), 0 0 24px rgba(59, 130, 246, 0.12);
+    }
+
+    .bento-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(96, 165, 250, 0.28);
+      color: var(--accent-2);
+      font-weight: 800;
+      font-size: 15px;
+      margin-bottom: 16px;
+      transform: translateZ(18px);
+    }
+
+    .bento-card h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      transform: translateZ(14px);
+    }
+
+    .bento-card p {
+      font-size: 13.8px;
+      color: var(--muted);
+      line-height: 1.6;
+      transform: translateZ(10px);
+    }
+
+    /* Footer im gewünschten Stil */
+    .drip-footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      font-size: 11px;
+      color: #475569;
+      border-top: 1px solid #0f172a;
+      padding: 24px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .drip-footer a {
+      color: #94a3b8;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 4px;
+      transition: color 0.2s ease;
+      font-weight: 500;
+    }
+
+    .drip-footer a:hover {
+      color: #818cf8;
+    }
+
+    @media (max-width: 860px) {
+      .bento-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 540px) {
+      .container { padding: 24px 20px; }
+      .preview-row { flex-direction: column; align-items: flex-start; }
+      .preview-row img { width: 100%; height: 150px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg" id="gridBg"></div>
+  <div class="ambient-cursor" id="ambientCursor"></div>
+
+  <header class="topbar">
+    <a href="#" class="header-logo">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24">
+          <path d="M13 10V3L4 14h7v7l9-11h-7z"/>
+        </svg>
+      </div>
+      <span class="logo-text">Drip</span>
+    </a>
+
+    <span class="server-pill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusPillText">Checking server...</span>
+    </span>
+  </header>
+
+  <section class="hero-section">
+    <div class="hero-3d" id="hero3d">
+      <div class="hero-spotlight"></div>
+      <div class="hero-inner">
+        <h1 class="hero-title">
+          <span class="title-drip">Dr</span><span class="title-rest">ip</span>
+        </h1>
+        <p class="hero-subtitle">No Pop-Ups. No Fake Buttons. Just Clean Media.</p>
+      </div>
+    </div>
+
+    <a href="#panel" class="scroll-down">
+      <span class="scroll-text">zum Panel</span>
+      <span class="scroll-arrow">&#9662;</span>
+    </a>
+  </section>
+
+  <section class="panel-section" id="panel">
+    <div class="container" id="card3d">
+      <div class="card-spotlight"></div>
+      <div class="panel-inner">
+        <h2 class="panel-title">Downloader Controller</h2>
+        <div class="live-counter">Backend Engine: <span id="engineStatus">yt-dlp + FastAPI</span></div>
+
+        <div class="server-banner" id="serverBanner">
+          <div class="spinner"></div>
+          <span id="serverBannerText">server offline. please wait while we are starting it for you.</span>
+        </div>
+
+        <label for="urlInput">Video URL</label>
+        <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." disabled />
+
+        <button class="btn-primary" id="fetchBtn" onclick="fetchInfo()" disabled>Fetch Formats</button>
+
+        <div id="status"></div>
+
+        <div class="result-box" id="resultBox">
+          <div class="preview-row">
+            <img id="thumb" src="" alt="Thumbnail" />
+            <h3 id="title"></h3>
+          </div>
+
+          <label for="formatSelect">Select Format</label>
+          <select id="formatSelect"></select>
+
+          <button class="btn-primary" id="dlBtn" onclick="downloadMedia()">Download File</button>
+        </div>
+
+        <div class="terminal-window">
+          <div class="terminal-header">
+            <div class="terminal-buttons">
+              <div class="terminal-btn btn-red"></div>
+              <div class="terminal-btn btn-yellow"></div>
+              <div class="terminal-btn btn-green"></div>
+            </div>
+            <div class="terminal-title">bash — drip-api-v4i7 — 80×24</div>
+          </div>
+          <div class="terminal-body" id="terminalLogs">
+            <div class="log-entry"><span class="log-time">[00:00:00]</span> <span class="log-info">[init]</span> Pinging Render backend health endpoint...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="info-section" id="why-drip">
+    <div class="section-heading">
+      <span>Why Drip</span>
+      <h2>Gebaut gegen nervige Downloader-Fallen</h2>
+      <p>Klassische Free-Downloader überladen Seiten mit aggressiver Werbung, falschen Download-Buttons und Redirects. Drip setzt auf Klarheit und Kontrolle.</p>
+    </div>
+
+    <div class="bento-grid">
+      <div class="bento-card tilt-card">
+        <div class="bento-icon">01</div>
+        <h3>Null Werbebanner &amp; Pop-ups</h3>
+        <p>Keine irreführenden „Download“-Schaltflächen, keine Werbenetzwerke und keine störenden Overlays – nur das, was du wirklich brauchst.</p>
+      </div>
+
+      <div class="bento-card tilt-card">
+        <div class="bento-icon">02</div>
+        <h3>Transparentes Backend</h3>
+        <p>Statt undurchsichtiger Skript-Ketten arbeitet im Hintergrund ein schlankes Python-Backend mit FastAPI und aktuellem yt-dlp.</p>
+      </div>
+
+      <div class="bento-card tilt-card">
+        <div class="bento-icon">03</div>
+        <h3>Direkte Formatwahl</h3>
+        <p>Prüfe Titel und Vorschaubild vorab und wähle gezielt das passende Format aus, statt blind irgendeine Datei zu starten.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="drip-footer">
+    <span>Drip &copy; Open-Source Media Tool. No data stored or transmitted. Created by</span>
+    <a href="https://github.com/mtheo3103-hash" target="_blank" rel="noopener noreferrer">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
+      </svg>
+      <span>mtheo3103</span>
+    </a>
+  </footer>
+
+  <script>
+    const API_BASE = "https://drip-api-v4i7.onrender.com";
+
+    function logLine(level, msg) {
+      const logs = document.getElementById("terminalLogs");
+      const now = new Date().toTimeString().split(" ")[0];
+      const div = document.createElement("div");
+      div.className = "log-entry";
+      const cls = level === "warn" ? "log-warn" : "log-info";
+      div.innerHTML = `<span class="log-time">[${now}]</span> <span class="${cls}">[${level}]</span> ${msg}`;
+      logs.appendChild(div);
+      logs.scrollTop = logs.scrollHeight;
+    }
+
+    const gridBg = document.getElementById("gridBg");
+    const ambientCursor = document.getElementById("ambientCursor");
+
+    if (window.matchMedia("(pointer: fine)").matches) {
+      const tiltEls = [
+        { el: document.getElementById("hero3d"), maxDeg: 13 },
+        { el: document.getElementById("card3d"), maxDeg: 8 },
+        ...Array.from(document.querySelectorAll(".tilt-card")).map(el => ({ el, maxDeg: 10 }))
+      ];
+
+      document.addEventListener("mousemove", (e) => {
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        const nx = (e.clientX - cx) / cx;
+        const ny = (e.clientY - cy) / cy;
+
+        ambientCursor.style.left = `${e.clientX}px`;
+        ambientCursor.style.top = `${e.clientY}px`;
+        gridBg.style.transform = `translate3d(${(-nx * 18).toFixed(1)}px, ${(-ny * 18).toFixed(1)}px, 0)`;
+
+        tiltEls.forEach(({ el, maxDeg }) => {
+          if (!el) return;
+          const rect = el.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          el.style.setProperty("--mx", `${mx}px`);
+          el.style.setProperty("--my", `${my}px`);
+
+          const inside =
+            e.clientX >= rect.left &&
+            e.clientX <= rect.right &&
+            e.clientY >= rect.top &&
+            e.clientY <= rect.bottom;
+
+          const factor = inside ? 1 : 0.45;
+          const rotY = nx * maxDeg * factor;
+          const rotX = -ny * maxDeg * factor;
+          el.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+        });
+      });
+
+      document.addEventListener("mouseleave", () => {
+        gridBg.style.transform = "translate3d(0, 0, 0)";
+        tiltEls.forEach(({ el }) => {
+          if (el) el.style.transform = "rotateX(0deg) rotateY(0deg)";
+        });
+      });
+    }
+
+    let serverOnline = false;
+    let announcedOffline = false;
+
+    function setServerState(online) {
+      serverOnline = online;
+      const dot = document.getElementById("statusDot");
+      const pillText = document.getElementById("statusPillText");
+      const banner = document.getElementById("serverBanner");
+      const bannerText = document.getElementById("serverBannerText");
+      const urlInput = document.getElementById("urlInput");
+      const fetchBtn = document.getElementById("fetchBtn");
+
+      if (online) {
+        dot.classList.add("online");
+        pillText.textContent = "Server online";
+        banner.classList.add("ready");
+        bannerText.textContent = "Server online. Ready to fetch.";
+        urlInput.disabled = false;
+        fetchBtn.disabled = false;
+        logLine("info", "Render backend is online and healthy.");
+      } else {
+        dot.classList.remove("online");
+        pillText.textContent = "Server starting";
+        banner.classList.remove("ready");
+        bannerText.textContent = "server offline. please wait while we are starting it for you.";
+        urlInput.disabled = true;
+        fetchBtn.disabled = true;
+        if (!announcedOffline) {
+          announcedOffline = true;
+          logLine("warn", "server offline. please wait while we are starting it for you.");
+        }
+      }
+    }
+
+    async function checkServerHealth() {
+      const slowHint = setTimeout(() => {
+        if (!serverOnline) setServerState(false);
+      }, 1500);
+
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(`${API_BASE}/health`, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        clearTimeout(slowHint);
+
+        if (res.ok) {
+          setServerState(true);
+          return;
+        }
+      } catch (_) {}
+
+      clearTimeout(slowHint);
+      setServerState(false);
+      setTimeout(checkServerHealth, 4000);
+    }
+
+    async function fetchInfo() {
+      const url = document.getElementById("urlInput").value.trim();
+      const status = document.getElementById("status");
+      const resultBox = document.getElementById("resultBox");
+      const btn = document.getElementById("fetchBtn");
+
+      if (!url) return;
+      btn.disabled = true;
+      resultBox.style.display = "none";
+      status.className = "";
+      status.textContent = "Fetching metadata...";
+      logLine("info", "POST /api/info");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/info`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to fetch metadata");
+
+        document.getElementById("thumb").src = data.thumbnail || "";
+        document.getElementById("title").textContent = data.title || "Untitled";
+
+        const select = document.getElementById("formatSelect");
+        select.innerHTML = "";
+        (data.formats || []).forEach(f => {
+          const opt = document.createElement("option");
+          opt.value = f.format_id;
+          opt.textContent = f.label;
+          select.appendChild(opt);
+        });
+
+        status.textContent = "";
+        resultBox.style.display = "block";
+        logLine("info", `Loaded ${data.formats?.length || 0} formats.`);
+      } catch (err) {
+        status.className = "error";
+        status.textContent = "Error: " + err.message;
+        logLine("warn", err.message);
+      } finally {
+        btn.disabled = !serverOnline;
+      }
+    }
+
+    async function downloadMedia() {
+      const url = document.getElementById("urlInput").value.trim();
+      const format_id = document.getElementById("formatSelect").value;
+      const status = document.getElementById("status");
+      const btn = document.getElementById("dlBtn");
+
+      btn.disabled = true;
+      status.className = "";
+      status.textContent = "Preparing download...";
+      logLine("info", "POST /api/download");
+
+      try {
+        const res = await fetch(`${API_BASE}/api/download`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, format_id })
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || "Download failed");
+        }
+
+        const disposition = res.headers.get("Content-Disposition") || "";
+        const match = disposition.match(/filename="?([^"]+)"?/);
+        const filename = match ? match[1] : "drip-download.mp4";
+
+        const blob = await res.blob();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+
+        status.textContent = "Download ready!";
+        logLine("info", `Saved ${filename}`);
+      } catch (err) {
+        status.className = "error";
+        status.textContent = "Error: " + err.message;
+        logLine("warn", err.message);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    checkServerHealth();
+  </script>
+</body>
+</html>
