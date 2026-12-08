@@ -6,120 +6,452 @@
   <title>Drip — Clean, Ad-Free Downloader</title>
   <style>
     :root {
-      --bg: #0b0d10;
-      --card: #14181f;
-      --border: #232934;
-      --text: #f3f5f8;
-      --muted: #949ba8;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
+      --bg: #06080c;
+      --surface: rgba(17, 22, 31, 0.78);
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f5f7fb;
+      --muted: #9aa3b2;
+      --accent: #4f8cff;
+      --accent-2: #8b5cf6;
+      --glow: rgba(79, 140, 255, 0.28);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    }
+
     body {
-      background: var(--bg);
-      color: var(--text);
       min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(79, 140, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 85%, rgba(139, 92, 246, 0.14), transparent 45%),
+        var(--bg);
+      color: var(--text);
       display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
+      overflow-x: hidden;
+      perspective: 1200px;
     }
-    .container {
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 44px 44px;
+      mask-image: radial-gradient(circle at center, black 35%, transparent 85%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .scene {
+      position: relative;
+      z-index: 1;
       width: 100%;
-      max-width: 560px;
-      background: var(--card);
+      max-width: 600px;
+      transform-style: preserve-3d;
+    }
+
+    .card-3d {
+      position: relative;
+      background: var(--surface);
+      backdrop-filter: blur(22px) saturate(140%);
+      -webkit-backdrop-filter: blur(22px) saturate(140%);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 32px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      border-radius: 24px;
+      padding: 36px;
+      box-shadow:
+        0 30px 70px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(255, 255, 255, 0.03) inset;
+      transform-style: preserve-3d;
+      transition: transform 0.14s ease-out, box-shadow 0.2s ease-out;
+      overflow: hidden;
     }
+
+    .spotlight {
+      position: absolute;
+      inset: -1px;
+      border-radius: 24px;
+      background: radial-gradient(
+        420px circle at var(--mx, 50%) var(--my, 20%),
+        rgba(79, 140, 255, 0.22),
+        rgba(139, 92, 246, 0.08) 38%,
+        transparent 70%
+      );
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 1;
+      transform: translateZ(24px);
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
     .badge {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      background: rgba(59, 130, 246, 0.12);
-      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #a9c7ff;
+      background: rgba(79, 140, 255, 0.12);
+      border: 1px solid rgba(79, 140, 255, 0.25);
+      padding: 6px 12px;
       border-radius: 999px;
-      margin-bottom: 12px;
     }
-    h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
-    p.sub { color: var(--muted); font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
-    .input-group { display: flex; gap: 10px; }
+
+    .server-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.7);
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+
+    .dot.online {
+      background: #22c55e;
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.75);
+      animation: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #ffffff 15%, #9bbcff 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 8px;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.55;
+      margin-bottom: 20px;
+    }
+
+    .server-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.26);
+      color: #fcd34d;
+      font-size: 13.5px;
+      margin-bottom: 20px;
+      transition: opacity 0.25s ease;
+    }
+
+    .server-banner.ready {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: rgba(34, 197, 94, 0.24);
+      color: #86efac;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid rgba(252, 211, 77, 0.25);
+      border-top-color: #fcd34d;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      flex-shrink: 0;
+    }
+
+    .server-banner.ready .spinner {
+      display: none;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .input-row {
+      display: flex;
+      gap: 10px;
+      transform: translateZ(14px);
+    }
+
     input {
       flex: 1;
-      background: var(--bg);
+      background: rgba(8, 11, 17, 0.85);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px 14px;
-      border-radius: 10px;
+      padding: 14px 16px;
+      border-radius: 13px;
       font-size: 15px;
       outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
     }
-    input:focus { border-color: var(--accent); }
+
+    input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+    }
+
     button {
-      background: var(--accent);
-      color: white;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #ffffff;
       border: none;
-      padding: 12px 18px;
-      border-radius: 10px;
+      padding: 14px 20px;
+      border-radius: 13px;
       font-weight: 600;
       font-size: 15px;
       cursor: pointer;
-      transition: background 0.15s;
+      box-shadow: 0 10px 25px rgba(79, 140, 255, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, opacity 0.2s ease;
     }
-    button:hover { background: var(--accent-hover); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .status { margin-top: 16px; font-size: 14px; color: var(--muted); }
-    .error { color: #f87171; }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(79, 140, 255, 0.38);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .error {
+      color: #f87171;
+    }
+
     .result {
       margin-top: 24px;
-      padding-top: 24px;
+      padding-top: 22px;
       border-top: 1px solid var(--border);
       display: none;
+      transform: translateZ(18px);
     }
-    .preview { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
-    .preview img { width: 120px; height: 68px; object-fit: cover; border-radius: 8px; background: var(--bg); }
-    .preview h2 { font-size: 16px; line-height: 1.4; }
-    .actions { display: flex; gap: 10px; }
+
+    .preview {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .preview img {
+      width: 128px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #090c12;
+    }
+
+    .preview h2 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
     select {
       flex: 1;
-      background: var(--bg);
+      background: rgba(8, 11, 17, 0.85);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 12px;
-      border-radius: 10px;
+      padding: 13px 14px;
+      border-radius: 13px;
       font-size: 14px;
+      outline: none;
+    }
+
+    select:focus {
+      border-color: var(--accent);
+    }
+
+    @media (max-width: 540px) {
+      .card-3d { padding: 24px; }
+      .input-row, .actions, .preview { flex-direction: column; align-items: stretch; }
+      .preview img { width: 100%; height: 170px; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <span class="badge">AD-FREE • OPEN SOURCE</span>
-    <h1>Drip</h1>
-    <p class="sub">Tired of ad-cluttered YouTube downloaders? Paste your link below and get your file in seconds.</p>
+  <div class="scene">
+    <div class="card-3d" id="card3d">
+      <div class="spotlight" id="spotlight"></div>
+      <div class="card-content">
+        <div class="top-bar">
+          <span class="badge">AD-FREE • 3D STUDIO</span>
+          <span class="server-pill">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusPillText">Checking server...</span>
+          </span>
+        </div>
 
-    <div class="input-group">
-      <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." />
-      <button id="fetchBtn" onclick="fetchInfo()">Fetch</button>
-    </div>
+        <h1>Drip</h1>
+        <p class="sub">Tired of ad-cluttered YouTube downloaders? Paste your link below and get your file in seconds.</p>
 
-    <div id="status" class="status"></div>
+        <div class="server-banner" id="serverBanner">
+          <div class="spinner"></div>
+          <span id="serverBannerText">server offline. please wait while we are starting it for you.</span>
+        </div>
 
-    <div id="result" class="result">
-      <div class="preview">
-        <img id="thumb" src="" alt="Thumbnail" />
-        <h2 id="title"></h2>
-      </div>
-      <div class="actions">
-        <select id="formatSelect"></select>
-        <button id="dlBtn" onclick="downloadMedia()">Download</button>
+        <div class="input-row">
+          <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." disabled />
+          <button id="fetchBtn" onclick="fetchInfo()" disabled>Fetch</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div id="result" class="result">
+          <div class="preview">
+            <img id="thumb" src="" alt="Thumbnail" />
+            <h2 id="title"></h2>
+          </div>
+          <div class="actions">
+            <select id="formatSelect"></select>
+            <button id="dlBtn" onclick="downloadMedia()">Download</button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const API_BASE = "https://drip-api-v4i7.onrender.com";
+
+    const card = document.getElementById("card3d");
+    const spotlight = document.getElementById("spotlight");
+
+    if (window.matchMedia("(pointer: fine)").matches) {
+      document.addEventListener("mousemove", (e) => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        card.style.setProperty("--mx", `${x}px`);
+        card.style.setProperty("--my", `${y}px`);
+
+        const centerX = window.innerWidth / 2;
+        const centerY = window.innerHeight / 2;
+        const rotateY = ((e.clientX - centerX) / centerX) * 7;
+        const rotateX = -((e.clientY - centerY) / centerY) * 7;
+
+        card.style.transform = `rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg)`;
+      });
+
+      document.addEventListener("mouseleave", () => {
+        card.style.transform = "rotateX(0deg) rotateY(0deg)";
+      });
+    }
+
+    let serverOnline = false;
+
+    function setServerState(online) {
+      serverOnline = online;
+      const dot = document.getElementById("statusDot");
+      const pillText = document.getElementById("statusPillText");
+      const banner = document.getElementById("serverBanner");
+      const bannerText = document.getElementById("serverBannerText");
+      const urlInput = document.getElementById("urlInput");
+      const fetchBtn = document.getElementById("fetchBtn");
+
+      if (online) {
+        dot.classList.add("online");
+        pillText.textContent = "Server online";
+        banner.classList.add("ready");
+        bannerText.textContent = "Server online. Ready to fetch.";
+        urlInput.disabled = false;
+        fetchBtn.disabled = false;
+      } else {
+        dot.classList.remove("online");
+        pillText.textContent = "Server starting";
+        banner.classList.remove("ready");
+        bannerText.textContent = "server offline. please wait while we are starting it for you.";
+        urlInput.disabled = true;
+        fetchBtn.disabled = true;
+      }
+    }
+
+    async function checkServerHealth() {
+      const slowHintTimer = setTimeout(() => {
+        if (!serverOnline) {
+          setServerState(false);
+        }
+      }, 1500);
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(`${API_BASE}/health`, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        clearTimeout(slowHintTimer);
+
+        if (res.ok) {
+          setServerState(true);
+          return;
+        }
+      } catch (_) {}
+
+      clearTimeout(slowHintTimer);
+      setServerState(false);
+      setTimeout(checkServerHealth, 4000);
+    }
 
     async function fetchInfo() {
       const url = document.getElementById("urlInput").value.trim();
@@ -131,7 +463,7 @@
       btn.disabled = true;
       result.style.display = "none";
       status.className = "status";
-      status.textContent = "Fetching video info (first request may take ~30s if server is waking up)...";
+      status.textContent = "Fetching video info...";
 
       try {
         const res = await fetch(`${API_BASE}/api/info`, {
@@ -160,7 +492,7 @@
         status.className = "status error";
         status.textContent = "Error: " + err.message;
       } finally {
-        btn.disabled = false;
+        btn.disabled = !serverOnline;
       }
     }
 
@@ -204,6 +536,8 @@
         btn.disabled = false;
       }
     }
+
+    checkServerHealth();
   </script>
 </body>
 </html>
