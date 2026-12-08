@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drip — Clean, Ad-Free Downloader</title>
+  <style>
+    :root {
+      --bg: #0b0d10;
+      --card: #14181f;
+      --border: #232934;
+      --text: #f3f5f8;
+      --muted: #949ba8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .container {
+      width: 100%;
+      max-width: 560px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: rgba(59, 130, 246, 0.12);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+    p.sub { color: var(--muted); font-size: 15px; line-height: 1.5; margin-bottom: 24px; }
+    .input-group { display: flex; gap: 10px; }
+    input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      outline: none;
+    }
+    input:focus { border-color: var(--accent); }
+    button {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover { background: var(--accent-hover); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .status { margin-top: 16px; font-size: 14px; color: var(--muted); }
+    .error { color: #f87171; }
+    .result {
+      margin-top: 24px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .preview { display: flex; gap: 16px; align-items: center; margin-bottom: 16px; }
+    .preview img { width: 120px; height: 68px; object-fit: cover; border-radius: 8px; background: var(--bg); }
+    .preview h2 { font-size: 16px; line-height: 1.4; }
+    .actions { display: flex; gap: 10px; }
+    select {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <span class="badge">AD-FREE • OPEN SOURCE</span>
+    <h1>Drip</h1>
+    <p class="sub">Tired of ad-cluttered YouTube downloaders? Paste your link below and get your file in seconds.</p>
+
+    <div class="input-group">
+      <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+      <button id="fetchBtn" onclick="fetchInfo()">Fetch</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div id="result" class="result">
+      <div class="preview">
+        <img id="thumb" src="" alt="Thumbnail" />
+        <h2 id="title"></h2>
+      </div>
+      <div class="actions">
+        <select id="formatSelect"></select>
+        <button id="dlBtn" onclick="downloadMedia()">Download</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://DEINE-RENDER-URL.onrender.com";
+
+    async function fetchInfo() {
+      const url = document.getElementById("urlInput").value.trim();
+      const status = document.getElementById("status");
+      const result = document.getElementById("result");
+      const btn = document.getElementById("fetchBtn");
+
+      if (!url) return;
+      btn.disabled = true;
+      result.style.display = "none";
+      status.className = "status";
+      status.textContent = "Fetching video info (first request may take ~30s if server is waking up)...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/info`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to fetch video info");
+
+        document.getElementById("thumb").src = data.thumbnail || "";
+        document.getElementById("title").textContent = data.title || "Untitled";
+
+        const select = document.getElementById("formatSelect");
+        select.innerHTML = "";
+        (data.formats || []).forEach(f => {
+          const opt = document.createElement("option");
+          opt.value = f.format_id;
+          opt.textContent = f.label;
+          select.appendChild(opt);
+        });
+
+        status.textContent = "";
+        result.style.display = "block";
+      } catch (err) {
+        status.className = "status error";
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function downloadMedia() {
+      const url = document.getElementById("urlInput").value.trim();
+      const format_id = document.getElementById("formatSelect").value;
+      const status = document.getElementById("status");
+      const btn = document.getElementById("dlBtn");
+
+      btn.disabled = true;
+      status.className = "status";
+      status.textContent = "Preparing download...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/download`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, format_id })
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || "Download failed");
+        }
+
+        const disposition = res.headers.get("Content-Disposition") || "";
+        const match = disposition.match(/filename="?([^"]+)"?/);
+        const filename = match ? match[1] : "drip-download.mp4";
+
+        const blob = await res.blob();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+
+        status.textContent = "Done!";
+      } catch (err) {
+        status.className = "status error";
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
