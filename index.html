@@ -1,20 +1,23 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Drip — Clean, Ad-Free Video Downloader</title>
+  <title>Drip — Werbefreier Video-Downloader</title>
   <link href="https://fonts.googleapis.com/css2?family=Merriweather:ital,wght@0,300;0,400;1,300;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #050806;
-      --surface: rgba(13, 21, 17, 0.78);
+      --surface: rgba(12, 19, 16, 0.82);
+      --surface-elevated: rgba(17, 27, 22, 0.9);
       --border: rgba(255, 255, 255, 0.09);
-      --text: #f1f6f2;
+      --border-strong: rgba(96, 165, 250, 0.28);
+      --text: #f2f7f4;
       --muted: #93a39a;
       --accent: #3b82f6;
       --accent-2: #60a5fa;
-      --glow: rgba(59, 130, 246, 0.35);
+      --accent-deep: #1d4ed8;
+      --glow: rgba(59, 130, 246, 0.34);
     }
 
     * {
@@ -30,38 +33,38 @@
     body {
       min-height: 100vh;
       background:
-        radial-gradient(circle at 18% 18%, rgba(59, 130, 246, 0.16), transparent 42%),
-        radial-gradient(circle at 82% 78%, rgba(96, 165, 250, 0.11), transparent 46%),
+        radial-gradient(circle at 15% 15%, rgba(59, 130, 246, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 75%, rgba(29, 78, 216, 0.14), transparent 48%),
         var(--bg);
       color: var(--text);
       font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow-x: hidden;
-      perspective: 1400px;
+      perspective: 1600px;
     }
 
-    .grid-bg {
+    .grid-layer {
       position: fixed;
-      inset: -40px;
+      inset: -60px;
       background-image:
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+        linear-gradient(rgba(255, 255, 255, 0.024) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.024) 1px, transparent 1px);
       background-size: 48px 48px;
-      mask-image: radial-gradient(circle at center, black 38%, transparent 88%);
+      mask-image: radial-gradient(circle at center, black 35%, transparent 86%);
       pointer-events: none;
       z-index: 0;
-      transition: transform 0.2s ease-out;
+      will-change: transform;
     }
 
-    .ambient-cursor {
+    .depth-orb {
       position: fixed;
-      width: 460px;
-      height: 460px;
+      width: 520px;
+      height: 520px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(59, 130, 246, 0.12) 0%, transparent 70%);
+      background: radial-gradient(circle, rgba(59, 130, 246, 0.13) 0%, rgba(29, 78, 216, 0.04) 45%, transparent 72%);
       pointer-events: none;
       transform: translate(-50%, -50%);
       z-index: 0;
-      transition: width 0.25s ease, height 0.25s ease;
+      will-change: left, top;
     }
 
     .topbar {
@@ -69,13 +72,14 @@
       top: 0;
       left: 0;
       right: 0;
-      z-index: 30;
+      z-index: 40;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 18px 28px;
-      background: linear-gradient(to bottom, rgba(5, 8, 6, 0.88), transparent);
-      backdrop-filter: blur(6px);
+      gap: 14px;
+      padding: 16px 28px;
+      background: linear-gradient(to bottom, rgba(5, 8, 6, 0.9), rgba(5, 8, 6, 0.35), transparent);
+      backdrop-filter: blur(8px);
     }
 
     .header-logo {
@@ -87,25 +91,25 @@
     }
 
     .logo-icon {
-      width: 32px;
-      height: 32px;
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-      border-radius: 9px;
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(145deg, var(--accent-2) 0%, var(--accent-deep) 100%);
+      border-radius: 10px;
       display: flex;
       justify-content: center;
       align-items: center;
-      box-shadow: 0 0 20px var(--glow);
+      box-shadow: 0 6px 22px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       transition: transform 0.25s ease, box-shadow 0.25s ease;
     }
 
     .header-logo:hover .logo-icon {
-      transform: rotate(-8deg) scale(1.06);
-      box-shadow: 0 0 28px rgba(96, 165, 250, 0.55);
+      transform: rotateY(18deg) rotateX(-12deg) scale(1.06);
+      box-shadow: 0 10px 30px rgba(96, 165, 250, 0.55);
     }
 
     .logo-icon svg {
-      width: 17px;
-      height: 17px;
+      width: 18px;
+      height: 18px;
       fill: #ffffff;
     }
 
@@ -115,6 +119,12 @@
       font-size: 18px;
       letter-spacing: -0.5px;
       color: #ffffff;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
 
     .server-pill {
@@ -135,21 +145,52 @@
       height: 8px;
       border-radius: 50%;
       background: #f59e0b;
-      box-shadow: 0 0 10px rgba(245, 158, 11, 0.75);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.8);
       animation: pulse 1.4s infinite ease-in-out;
     }
 
     .dot.online {
       background: #22c55e;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.8);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.85);
       animation: none;
     }
 
     @keyframes pulse {
       0%, 100% { transform: scale(1); opacity: 0.65; }
-      50% { transform: scale(1.25); opacity: 1; }
+      50% { transform: scale(1.28); opacity: 1; }
     }
 
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 3px;
+      backdrop-filter: blur(12px);
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-deep) 100%);
+      color: #ffffff;
+      box-shadow: 0 3px 12px rgba(59, 130, 246, 0.35);
+    }
+
+    /* 1. HERO */
     .hero-section {
       position: relative;
       z-index: 1;
@@ -159,25 +200,32 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 80px 24px 64px;
+      padding: 86px 24px 72px;
     }
 
     .hero-3d {
       position: relative;
-      padding: 48px 36px;
-      border-radius: 28px;
+      padding: 54px 44px;
+      border-radius: 32px;
+      background: linear-gradient(160deg, rgba(16, 26, 22, 0.55), rgba(8, 13, 11, 0.25));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow:
+        0 35px 80px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
       transform-style: preserve-3d;
-      transition: transform 0.12s ease-out;
+      transition: transform 0.14s ease-out;
+      will-change: transform;
     }
 
-    .hero-spotlight {
+    .spotlight-layer {
       position: absolute;
-      inset: 0;
-      border-radius: 28px;
+      inset: -1px;
+      border-radius: inherit;
       background: radial-gradient(
-        380px circle at var(--mx, 50%) var(--my, 50%),
-        rgba(96, 165, 250, 0.22),
-        transparent 70%
+        420px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(96, 165, 250, 0.24),
+        rgba(29, 78, 216, 0.08) 42%,
+        transparent 72%
       );
       pointer-events: none;
       z-index: 0;
@@ -189,19 +237,34 @@
       transform-style: preserve-3d;
     }
 
+    .hero-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.6px;
+      text-transform: uppercase;
+      color: var(--accent-2);
+      background: rgba(59, 130, 246, 0.12);
+      border: 1px solid rgba(96, 165, 250, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      transform: translateZ(34px);
+    }
+
     .hero-title {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      font-size: clamp(3.6rem, 9.5vw, 6.8rem);
+      font-size: clamp(3.8rem, 10vw, 7.2rem);
       font-weight: 800;
-      line-height: 0.95;
-      letter-spacing: -3px;
+      line-height: 0.94;
+      letter-spacing: -3.5px;
       margin-bottom: 18px;
-      transform: translateZ(42px);
-      text-shadow: 0 16px 40px rgba(0, 0, 0, 0.75);
+      transform: translateZ(56px);
+      text-shadow: 0 22px 48px rgba(0, 0, 0, 0.85);
     }
 
     .hero-title .title-drip {
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+      background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 55%, #93c5fd 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
@@ -213,25 +276,45 @@
     .hero-subtitle {
       font-family: 'Merriweather', serif;
       font-style: italic;
-      font-size: clamp(1.05rem, 2.4vw, 1.75rem);
-      color: rgba(255, 255, 255, 0.74);
+      font-size: clamp(1.05rem, 2.3vw, 1.72rem);
+      color: rgba(255, 255, 255, 0.78);
       font-weight: 300;
-      transform: translateZ(24px);
+      max-width: 620px;
+      margin: 0 auto 26px;
+      transform: translateZ(36px);
+    }
+
+    .hero-metrics {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      transform: translateZ(26px);
+    }
+
+    .metric-chip {
+      font-size: 12px;
+      color: #cbd5e1;
+      background: rgba(5, 8, 6, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 7px 14px;
+      border-radius: 10px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
     .scroll-down {
       position: absolute;
-      bottom: 34px;
+      bottom: 30px;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-decoration: none;
-      color: rgba(96, 165, 250, 0.55);
+      color: rgba(96, 165, 250, 0.65);
       transition: all 0.25s ease;
     }
 
     .scroll-down:hover {
-      color: rgba(96, 165, 250, 1);
+      color: #93c5fd;
       transform: translateY(3px);
     }
 
@@ -253,6 +336,7 @@
       60% { transform: translateY(-3px); }
     }
 
+    /* 2. PANEL */
     .panel-section {
       position: relative;
       z-index: 1;
@@ -260,42 +344,33 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 48px 20px;
+      padding: 56px 20px;
     }
 
     .container {
       position: relative;
       background: var(--surface);
-      backdrop-filter: blur(18px) saturate(140%);
-      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(20px) saturate(145%);
+      -webkit-backdrop-filter: blur(20px) saturate(145%);
       padding: 36px 32px;
-      border-radius: 22px;
-      border: 1px solid rgba(96, 165, 250, 0.18);
-      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.85), 0 0 36px rgba(59, 130, 246, 0.08);
+      border-radius: 24px;
+      border: 1px solid var(--border-strong);
+      box-shadow:
+        0 34px 75px rgba(0, 0, 0, 0.88),
+        0 0 42px rgba(59, 130, 246, 0.11),
+        inset 0 1px 0 rgba(255, 255, 255, 0.12);
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       transform-style: preserve-3d;
-      transition: transform 0.12s ease-out, box-shadow 0.2s ease;
+      transition: transform 0.14s ease-out, box-shadow 0.25s ease;
       overflow: hidden;
-    }
-
-    .card-spotlight {
-      position: absolute;
-      inset: -1px;
-      border-radius: 22px;
-      background: radial-gradient(
-        400px circle at var(--mx, 50%) var(--my, 20%),
-        rgba(96, 165, 250, 0.22),
-        transparent 70%
-      );
-      pointer-events: none;
-      z-index: 0;
+      will-change: transform;
     }
 
     .panel-inner {
       position: relative;
       z-index: 1;
-      transform: translateZ(24px);
+      transform-style: preserve-3d;
     }
 
     .panel-title {
@@ -303,20 +378,22 @@
       font-size: 20px;
       font-weight: 800;
       margin-bottom: 8px;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
       text-transform: uppercase;
       color: #ffffff;
+      transform: translateZ(26px);
     }
 
     .live-counter {
       text-align: center;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--muted);
       background: rgba(255, 255, 255, 0.03);
       padding: 9px 12px;
       border-radius: 10px;
-      margin-bottom: 20px;
-      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin-bottom: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transform: translateZ(18px);
     }
 
     .live-counter span {
@@ -329,17 +406,18 @@
       align-items: center;
       gap: 11px;
       padding: 12px 14px;
-      border-radius: 11px;
+      border-radius: 12px;
       background: rgba(245, 158, 11, 0.1);
       border: 1px solid rgba(245, 158, 11, 0.28);
       color: #fcd34d;
       font-size: 13px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
+      transform: translateZ(20px);
     }
 
     .server-banner.ready {
       background: rgba(34, 197, 94, 0.09);
-      border-color: rgba(34, 197, 94, 0.26);
+      border-color: rgba(34, 197, 94, 0.28);
       color: #86efac;
     }
 
@@ -364,30 +442,31 @@
     label {
       display: block;
       margin-bottom: 8px;
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       color: var(--muted);
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.9px;
     }
 
     input, select {
       width: 100%;
       padding: 13px 15px;
-      margin-bottom: 18px;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      background-color: rgba(5, 8, 6, 0.72);
+      margin-bottom: 16px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background-color: rgba(5, 8, 6, 0.78);
       color: #ffffff;
       font-size: 14.5px;
       transition: all 0.2s ease;
       font-family: inherit;
       outline: none;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
     input:focus, select:focus {
       border-color: var(--accent-2);
-      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.22);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.24), inset 0 2px 6px rgba(0, 0, 0, 0.45);
     }
 
     .btn-primary {
@@ -395,15 +474,15 @@
       width: 100%;
       padding: 14px;
       border: none;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent) 0%, #2563eb 100%);
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent) 50%, var(--accent-deep) 100%);
       color: #ffffff;
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.8px;
+      letter-spacing: 0.9px;
       cursor: pointer;
-      box-shadow: 0 8px 24px rgba(59, 130, 246, 0.3);
+      box-shadow: 0 10px 26px rgba(59, 130, 246, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.32);
       transition: transform 0.18s ease, box-shadow 0.2s ease, opacity 0.2s ease;
       overflow: hidden;
     }
@@ -415,7 +494,7 @@
       left: -120%;
       width: 60%;
       height: 100%;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
       transform: skewX(-20deg);
       transition: left 0.55s ease;
     }
@@ -425,8 +504,8 @@
     }
 
     .btn-primary:hover:not(:disabled) {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 28px rgba(96, 165, 250, 0.42);
+      transform: translateY(-2px) translateZ(6px);
+      box-shadow: 0 14px 32px rgba(96, 165, 250, 0.45);
     }
 
     .btn-primary:disabled {
@@ -437,7 +516,7 @@
 
     #status {
       text-align: center;
-      margin-top: 14px;
+      margin-top: 13px;
       font-size: 13px;
       font-weight: 600;
       color: var(--accent-2);
@@ -449,9 +528,9 @@
     }
 
     .result-box {
-      margin-top: 20px;
+      margin-top: 18px;
       padding-top: 18px;
-      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-top: 1px solid rgba(255, 255, 255, 0.09);
       display: none;
     }
 
@@ -463,11 +542,12 @@
     }
 
     .preview-row img {
-      width: 118px;
-      height: 66px;
+      width: 120px;
+      height: 68px;
       object-fit: cover;
-      border-radius: 8px;
+      border-radius: 9px;
       border: 1px solid var(--border);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
     }
 
     .preview-row h3 {
@@ -479,13 +559,14 @@
     .terminal-window {
       margin-top: 22px;
       background: #020403;
-      border: 1px solid rgba(96, 165, 250, 0.2);
+      border: 1px solid rgba(96, 165, 250, 0.22);
       border-radius: 12px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
       overflow: hidden;
       display: flex;
       flex-direction: column;
       height: 168px;
+      transform: translateZ(14px);
     }
 
     .terminal-header {
@@ -532,12 +613,13 @@
     .log-info { color: var(--accent-2); }
     .log-warn { color: #ffbd2e; }
 
+    /* 3. INFO, VERGLEICH & ARGUMENTE */
     .info-section {
       position: relative;
       z-index: 1;
-      max-width: 1040px;
+      max-width: 1080px;
       margin: 0 auto;
-      padding: 40px 24px 80px;
+      padding: 48px 24px 88px;
     }
 
     .section-heading {
@@ -550,78 +632,177 @@
       font-size: 11.5px;
       font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 1.4px;
+      letter-spacing: 1.5px;
       color: var(--accent-2);
       margin-bottom: 10px;
     }
 
     .section-heading h2 {
-      font-size: clamp(1.8rem, 4vw, 2.6rem);
+      font-size: clamp(1.85rem, 4vw, 2.7rem);
       font-weight: 800;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.025em;
       margin-bottom: 12px;
     }
 
     .section-heading p {
-      max-width: 620px;
+      max-width: 660px;
       margin: 0 auto;
       color: var(--muted);
       font-size: 15px;
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     .bento-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 20px;
+      margin-bottom: 36px;
     }
 
     .bento-card {
       position: relative;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 26px;
-      backdrop-filter: blur(14px);
+      border-radius: 22px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       transform-style: preserve-3d;
       transition: transform 0.16s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+      overflow: hidden;
+      will-change: transform;
     }
 
     .bento-card:hover {
-      border-color: rgba(96, 165, 250, 0.35);
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6), 0 0 24px rgba(59, 130, 246, 0.12);
+      border-color: var(--border-strong);
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.78), 0 0 28px rgba(59, 130, 246, 0.14);
+    }
+
+    .bento-content {
+      position: relative;
+      z-index: 1;
+      transform-style: preserve-3d;
     }
 
     .bento-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
       display: grid;
       place-items: center;
       background: rgba(59, 130, 246, 0.14);
-      border: 1px solid rgba(96, 165, 250, 0.28);
+      border: 1px solid rgba(96, 165, 250, 0.3);
       color: var(--accent-2);
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
       margin-bottom: 16px;
-      transform: translateZ(18px);
+      transform: translateZ(26px);
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.4);
     }
 
     .bento-card h3 {
-      font-size: 17px;
+      font-size: 17.5px;
       font-weight: 700;
-      margin-bottom: 8px;
-      transform: translateZ(14px);
+      margin-bottom: 9px;
+      transform: translateZ(20px);
     }
 
     .bento-card p {
       font-size: 13.8px;
       color: var(--muted);
-      line-height: 1.6;
-      transform: translateZ(10px);
+      line-height: 1.62;
+      transform: translateZ(14px);
     }
 
-    /* Footer im gewünschten Stil */
+    .comparison-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      backdrop-filter: blur(16px);
+      box-shadow: 0 24px 55px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      margin-bottom: 36px;
+    }
+
+    .comparison-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .comparison-header h3 {
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .comparison-header span {
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 13px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    th {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+
+    td.drip-col {
+      color: #93c5fd;
+      font-weight: 600;
+    }
+
+    td.other-col {
+      color: #94a3b8;
+    }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .faq-item {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px 24px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .faq-item h4 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 7px;
+      color: #ffffff;
+    }
+
+    .faq-item p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    /* Footer */
     .drip-footer {
       position: relative;
       z-index: 1;
@@ -652,20 +833,24 @@
       color: #818cf8;
     }
 
-    @media (max-width: 860px) {
+    @media (max-width: 900px) {
       .bento-grid { grid-template-columns: 1fr; }
+      .faq-grid { grid-template-columns: 1fr; }
     }
 
-    @media (max-width: 540px) {
+    @media (max-width: 600px) {
+      .topbar { padding: 14px 16px; }
+      .server-pill { display: none; }
+      .hero-3d { padding: 38px 22px; }
       .container { padding: 24px 20px; }
       .preview-row { flex-direction: column; align-items: flex-start; }
-      .preview-row img { width: 100%; height: 150px; }
+      .preview-row img { width: 100%; height: 155px; }
     }
   </style>
 </head>
 <body>
-  <div class="grid-bg" id="gridBg"></div>
-  <div class="ambient-cursor" id="ambientCursor"></div>
+  <div class="grid-layer" id="gridLayer"></div>
+  <div class="depth-orb" id="depthOrb"></div>
 
   <header class="topbar">
     <a href="#" class="header-logo">
@@ -677,45 +862,58 @@
       <span class="logo-text">Drip</span>
     </a>
 
-    <span class="server-pill">
-      <span class="dot" id="statusDot"></span>
-      <span id="statusPillText">Checking server...</span>
-    </span>
+    <div class="topbar-right">
+      <span class="server-pill">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusPillText">Server wird geprüft...</span>
+      </span>
+
+      <div class="lang-switch" role="group" aria-label="Language switcher">
+        <button type="button" class="lang-btn active" id="btnDe" onclick="setLanguage('de')">DE</button>
+        <button type="button" class="lang-btn" id="btnEn" onclick="setLanguage('en')">EN</button>
+      </div>
+    </div>
   </header>
 
   <section class="hero-section">
-    <div class="hero-3d" id="hero3d">
-      <div class="hero-spotlight"></div>
+    <div class="hero-3d tilt-3d" id="hero3d" data-depth="15">
+      <div class="spotlight-layer"></div>
       <div class="hero-inner">
+        <div class="hero-kicker" data-i18n="heroKicker">WERBEFREI • OFFENE ARCHITEKTUR • 3D-OBERFLÄCHE</div>
         <h1 class="hero-title">
           <span class="title-drip">Dr</span><span class="title-rest">ip</span>
         </h1>
-        <p class="hero-subtitle">No Pop-Ups. No Fake Buttons. Just Clean Media.</p>
+        <p class="hero-subtitle" data-i18n="heroSubtitle">Keine Pop-ups. Keine falschen Buttons. Nur saubere Medien.</p>
+        <div class="hero-metrics">
+          <span class="metric-chip" data-i18n="metric1">0 Werbebanner &amp; Redirects</span>
+          <span class="metric-chip" data-i18n="metric2">FastAPI + yt-dlp Backend</span>
+          <span class="metric-chip" data-i18n="metric3">Kein dauerhaftes Speichern auf dem Server</span>
+        </div>
       </div>
     </div>
 
     <a href="#panel" class="scroll-down">
-      <span class="scroll-text">zum Panel</span>
+      <span class="scroll-text" data-i18n="scrollText">zum Panel</span>
       <span class="scroll-arrow">&#9662;</span>
     </a>
   </section>
 
   <section class="panel-section" id="panel">
-    <div class="container" id="card3d">
-      <div class="card-spotlight"></div>
+    <div class="container tilt-3d" id="card3d" data-depth="9">
+      <div class="spotlight-layer"></div>
       <div class="panel-inner">
-        <h2 class="panel-title">Downloader Controller</h2>
-        <div class="live-counter">Backend Engine: <span id="engineStatus">yt-dlp + FastAPI</span></div>
+        <h2 class="panel-title" data-i18n="panelTitle">Downloader-Steuerung</h2>
+        <div class="live-counter"><span data-i18n="engineLabel">Backend-Engine:</span> <span id="engineStatus">yt-dlp + FastAPI</span></div>
 
         <div class="server-banner" id="serverBanner">
           <div class="spinner"></div>
           <span id="serverBannerText">server offline. please wait while we are starting it for you.</span>
         </div>
 
-        <label for="urlInput">Video URL</label>
-        <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." disabled />
+        <label for="urlInput" data-i18n="urlLabel">Video-URL</label>
+        <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." data-i18n-placeholder="urlPlaceholder" disabled />
 
-        <button class="btn-primary" id="fetchBtn" onclick="fetchInfo()" disabled>Fetch Formats</button>
+        <button class="btn-primary" id="fetchBtn" onclick="fetchInfo()" disabled data-i18n="fetchBtn">Formate laden</button>
 
         <div id="status"></div>
 
@@ -725,10 +923,10 @@
             <h3 id="title"></h3>
           </div>
 
-          <label for="formatSelect">Select Format</label>
+          <label for="formatSelect" data-i18n="formatLabel">Format wählen</label>
           <select id="formatSelect"></select>
 
-          <button class="btn-primary" id="dlBtn" onclick="downloadMedia()">Download File</button>
+          <button class="btn-primary" id="dlBtn" onclick="downloadMedia()" data-i18n="downloadBtn">Datei herunterladen</button>
         </div>
 
         <div class="terminal-window">
@@ -740,9 +938,7 @@
             </div>
             <div class="terminal-title">bash — drip-api-v4i7 — 80×24</div>
           </div>
-          <div class="terminal-body" id="terminalLogs">
-            <div class="log-entry"><span class="log-time">[00:00:00]</span> <span class="log-info">[init]</span> Pinging Render backend health endpoint...</div>
-          </div>
+          <div class="terminal-body" id="terminalLogs"></div>
         </div>
       </div>
     </div>
@@ -750,34 +946,105 @@
 
   <section class="info-section" id="why-drip">
     <div class="section-heading">
-      <span>Why Drip</span>
-      <h2>Gebaut gegen nervige Downloader-Fallen</h2>
-      <p>Klassische Free-Downloader überladen Seiten mit aggressiver Werbung, falschen Download-Buttons und Redirects. Drip setzt auf Klarheit und Kontrolle.</p>
+      <span data-i18n="whyTag">WARUM DRIP</span>
+      <h2 data-i18n="whyTitle">Gebaut gegen nervige Downloader-Fallen</h2>
+      <p data-i18n="whyDesc">Viele kostenlose Downloader leben von aggressiven Werbenetzwerken, getarnten Download-Schaltflächen und endlosen Weiterleitungen. Drip trennt Oberfläche und Backend klar und verzichtet komplett auf Werbung.</p>
     </div>
 
     <div class="bento-grid">
-      <div class="bento-card tilt-card">
-        <div class="bento-icon">01</div>
-        <h3>Null Werbebanner &amp; Pop-ups</h3>
-        <p>Keine irreführenden „Download“-Schaltflächen, keine Werbenetzwerke und keine störenden Overlays – nur das, was du wirklich brauchst.</p>
+      <div class="bento-card tilt-3d" data-depth="11">
+        <div class="spotlight-layer"></div>
+        <div class="bento-content">
+          <div class="bento-icon">01</div>
+          <h3 data-i18n="arg1Title">Kein Werbe-Chaos</h3>
+          <p data-i18n="arg1Desc">Keine Pop-under-Fenster, keine aggressiven Banner und keine falschen grünen „Download“-Buttons, die dich auf fremde Seiten schicken.</p>
+        </div>
       </div>
 
-      <div class="bento-card tilt-card">
-        <div class="bento-icon">02</div>
-        <h3>Transparentes Backend</h3>
-        <p>Statt undurchsichtiger Skript-Ketten arbeitet im Hintergrund ein schlankes Python-Backend mit FastAPI und aktuellem yt-dlp.</p>
+      <div class="bento-card tilt-3d" data-depth="11">
+        <div class="spotlight-layer"></div>
+        <div class="bento-content">
+          <div class="bento-icon">02</div>
+          <h3 data-i18n="arg2Title">Nachvollziehbare Technik</h3>
+          <p data-i18n="arg2Desc">Statt undurchsichtiger Skripte übernimmt ein eigenes FastAPI-Backend mit yt-dlp das Auslesen der Metadaten und die Auslieferung.</p>
+        </div>
       </div>
 
-      <div class="bento-card tilt-card">
-        <div class="bento-icon">03</div>
-        <h3>Direkte Formatwahl</h3>
-        <p>Prüfe Titel und Vorschaubild vorab und wähle gezielt das passende Format aus, statt blind irgendeine Datei zu starten.</p>
+      <div class="bento-card tilt-3d" data-depth="11">
+        <div class="spotlight-layer"></div>
+        <div class="bento-content">
+          <div class="bento-icon">03</div>
+          <h3 data-i18n="arg3Title">Klarer Ablauf in drei Schritten</h3>
+          <p data-i18n="arg3Desc">Link einfügen, Vorschau und verfügbare Formate prüfen und gezielt herunterladen – mit direktem Status-Feedback über den Server-Check.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="comparison-wrap">
+      <div class="comparison-header">
+        <h3 data-i18n="compTitle">Drip vs. typische Free-Downloader</h3>
+        <span data-i18n="compSub">Worauf es bei einem sauberen Werkzeug ankommt</span>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th data-i18n="thFeature">Merkmal</th>
+              <th data-i18n="thDrip">Drip</th>
+              <th data-i18n="thTypical">Typische Free-Downloader</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-i18n="row1Feat">Werbung &amp; Pop-ups</td>
+              <td class="drip-col" data-i18n="row1Drip">Komplett werbefrei</td>
+              <td class="other-col" data-i18n="row1Other">Oft Pop-ups, Banner &amp; Weiterleitungen</td>
+            </tr>
+            <tr>
+              <td data-i18n="row2Feat">Benutzeroberfläche</td>
+              <td class="drip-col" data-i18n="row2Drip">Fokussiert, reaktionsschnell &amp; klar</td>
+              <td class="other-col" data-i18n="row2Other">Überladen mit blinkenden Ködern</td>
+            </tr>
+            <tr>
+              <td data-i18n="row3Feat">Backend-Struktur</td>
+              <td class="drip-col" data-i18n="row3Drip">Eigenes FastAPI + yt-dlp auf Render</td>
+              <td class="other-col" data-i18n="row3Other">Intransparente Drittanbieter-Skripte</td>
+            </tr>
+            <tr>
+              <td data-i18n="row4Feat">Server-Status</td>
+              <td class="drip-col" data-i18n="row4Drip">Echtzeit-Health-Check vor dem Start</td>
+              <td class="other-col" data-i18n="row4Other">Oft stumme Timeouts ohne Rückmeldung</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h4 data-i18n="faq1Q">Warum steht dort „server offline. please wait while we are starting it for you.“?</h4>
+        <p data-i18n="faq1A">Auf kostenlosen Render-Instanzen fährt der Server nach Ruhephasen herunter. Sobald du die Seite öffnest, weckt Drip den Dienst automatisch und prüft `/health`, bis er bereit ist.</p>
+      </div>
+
+      <div class="faq-item">
+        <h4 data-i18n="faq2Q">Werden Dateien dauerhaft auf dem Server gespeichert?</h4>
+        <p data-i18n="faq2A">Nein. Temporäre Dateien auf dem Backend werden nach dem Ausliefern wieder bereinigt, und es werden keine Nutzerdaten dauerhaft protokolliert.</p>
+      </div>
+
+      <div class="faq-item">
+        <h4 data-i18n="faq3Q">Warum ist das Frontend auf GitHub Pages und das Backend auf Render?</h4>
+        <p data-i18n="faq3A">GitHub Pages liefert die statische Weboberfläche schnell und kostenlos aus, während Render das Python-Backend inklusive yt-dlp und ffmpeg ausführt.</p>
+      </div>
+
+      <div class="faq-item">
+        <h4 data-i18n="faq4Q">Wofür sollte das Tool eingesetzt werden?</h4>
+        <p data-i18n="faq4A">Nutze Drip verantwortungsvoll und nur für Medien, an denen du die entsprechenden Rechte besitzt oder deren Verwendung erlaubt ist.</p>
       </div>
     </div>
   </section>
 
   <footer class="drip-footer">
-    <span>Drip &copy; Open-Source Media Tool. No data stored or transmitted. Created by</span>
+    <span data-i18n="footerPrefix">Drip &copy; Open-Source Media Tool. No data stored or transmitted. Created by</span>
     <a href="https://github.com/mtheo3103-hash" target="_blank" rel="noopener noreferrer">
       <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.71 1.26 3.37.96.1-.75.4-1.26.73-1.55-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.18 1.18a11.1 11.1 0 0 1 5.8 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.41-5.27 5.69.41.36.78 1.07.78 2.15 0 1.55-.01 2.8-.01 3.18 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
@@ -788,6 +1055,202 @@
 
   <script>
     const API_BASE = "https://drip-api-v4i7.onrender.com";
+
+    const I18N = {
+      de: {
+        pageTitle: "Drip — Werbefreier Video-Downloader",
+        pillChecking: "Server wird geprüft...",
+        pillStarting: "Server startet",
+        pillOnline: "Server online",
+        heroKicker: "WERBEFREI • OFFENE ARCHITEKTUR • 3D-OBERFLÄCHE",
+        heroSubtitle: "Keine Pop-ups. Keine falschen Buttons. Nur saubere Medien.",
+        metric1: "0 Werbebanner & Redirects",
+        metric2: "FastAPI + yt-dlp Backend",
+        metric3: "Kein dauerhaftes Speichern auf dem Server",
+        scrollText: "zum Panel",
+        panelTitle: "Downloader-Steuerung",
+        engineLabel: "Backend-Engine:",
+        offlineBanner: "server offline. please wait while we are starting it for you.",
+        onlineBanner: "Server online. Bereit zum Abrufen.",
+        urlLabel: "Video-URL",
+        urlPlaceholder: "https://www.youtube.com/watch?v=...",
+        fetchBtn: "Formate laden",
+        formatLabel: "Format wählen",
+        downloadBtn: "Datei herunterladen",
+        fetchingMeta: "Metadaten werden geladen...",
+        preparingDl: "Download wird vorbereitet...",
+        downloadDone: "Download bereit!",
+        untitled: "Ohne Titel",
+        errMeta: "Metadaten konnten nicht geladen werden",
+        errDl: "Download fehlgeschlagen",
+        logInit: "Prüfe Render-Backend über /health...",
+        logOnline: "Render-Backend ist online und bereit.",
+        logOffline: "server offline. please wait while we are starting it for you.",
+        logLoaded: (n) => `${n} Formate geladen.`,
+        logSaved: (name) => `${name} gespeichert.`,
+        whyTag: "WARUM DRIP",
+        whyTitle: "Gebaut gegen nervige Downloader-Fallen",
+        whyDesc: "Viele kostenlose Downloader leben von aggressiven Werbenetzwerken, getarnten Download-Schaltflächen und endlosen Weiterleitungen. Drip trennt Oberfläche und Backend klar und verzichtet komplett auf Werbung.",
+        arg1Title: "Kein Werbe-Chaos",
+        arg1Desc: "Keine Pop-under-Fenster, keine aggressiven Banner und keine falschen grünen „Download“-Buttons, die dich auf fremde Seiten schicken.",
+        arg2Title: "Nachvollziehbare Technik",
+        arg2Desc: "Statt undurchsichtiger Skripte übernimmt ein eigenes FastAPI-Backend mit yt-dlp das Auslesen der Metadaten und die Auslieferung.",
+        arg3Title: "Klarer Ablauf in drei Schritten",
+        arg3Desc: "Link einfügen, Vorschau und verfügbare Formate prüfen und gezielt herunterladen – mit direktem Status-Feedback über den Server-Check.",
+        compTitle: "Drip vs. typische Free-Downloader",
+        compSub: "Worauf es bei einem sauberen Werkzeug ankommt",
+        thFeature: "Merkmal",
+        thDrip: "Drip",
+        thTypical: "Typische Free-Downloader",
+        row1Feat: "Werbung & Pop-ups",
+        row1Drip: "Komplett werbefrei",
+        row1Other: "Oft Pop-ups, Banner & Weiterleitungen",
+        row2Feat: "Benutzeroberfläche",
+        row2Drip: "Fokussiert, reaktionsschnell & klar",
+        row2Other: "Überladen mit blinkenden Ködern",
+        row3Feat: "Backend-Struktur",
+        row3Drip: "Eigenes FastAPI + yt-dlp auf Render",
+        row3Other: "Intransparente Drittanbieter-Skripte",
+        row4Feat: "Server-Status",
+        row4Drip: "Echtzeit-Health-Check vor dem Start",
+        row4Other: "Oft stumme Timeouts ohne Rückmeldung",
+        faq1Q: "Warum steht dort „server offline. please wait while we are starting it for you.“?",
+        faq1A: "Auf kostenlosen Render-Instanzen fährt der Server nach Ruhephasen herunter. Sobald du die Seite öffnest, weckt Drip den Dienst automatisch und prüft /health, bis er bereit ist.",
+        faq2Q: "Werden Dateien dauerhaft auf dem Server gespeichert?",
+        faq2A: "Nein. Temporäre Dateien auf dem Backend werden nach dem Ausliefern wieder bereinigt, und es werden keine Nutzerdaten dauerhaft protokolliert.",
+        faq3Q: "Warum ist das Frontend auf GitHub Pages und das Backend auf Render?",
+        faq3A: "GitHub Pages liefert die statische Weboberfläche schnell und kostenlos aus, während Render das Python-Backend inklusive yt-dlp und ffmpeg ausführt.",
+        faq4Q: "Wofür sollte das Tool eingesetzt werden?",
+        faq4A: "Nutze Drip verantwortungsvoll und nur für Medien, an denen du die entsprechenden Rechte besitzt oder deren Verwendung erlaubt ist.",
+        footerPrefix: "Drip © Open-Source Media Tool. No data stored or transmitted. Created by"
+      },
+      en: {
+        pageTitle: "Drip — Clean, Ad-Free Video Downloader",
+        pillChecking: "Checking server...",
+        pillStarting: "Server starting",
+        pillOnline: "Server online",
+        heroKicker: "AD-FREE • OPEN ARCHITECTURE • 3D INTERFACE",
+        heroSubtitle: "No Pop-Ups. No Fake Buttons. Just Clean Media.",
+        metric1: "0 Ads & Redirects",
+        metric2: "FastAPI + yt-dlp Backend",
+        metric3: "No Persistent File Storage",
+        scrollText: "to panel",
+        panelTitle: "Downloader Controller",
+        engineLabel: "Backend Engine:",
+        offlineBanner: "server offline. please wait while we are starting it for you.",
+        onlineBanner: "Server online. Ready to fetch.",
+        urlLabel: "Video URL",
+        urlPlaceholder: "https://www.youtube.com/watch?v=...",
+        fetchBtn: "Fetch Formats",
+        formatLabel: "Select Format",
+        downloadBtn: "Download File",
+        fetchingMeta: "Fetching metadata...",
+        preparingDl: "Preparing download...",
+        downloadDone: "Download ready!",
+        untitled: "Untitled",
+        errMeta: "Failed to fetch metadata",
+        errDl: "Download failed",
+        logInit: "Pinging Render backend via /health...",
+        logOnline: "Render backend is online and ready.",
+        logOffline: "server offline. please wait while we are starting it for you.",
+        logLoaded: (n) => `Loaded ${n} formats.`,
+        logSaved: (name) => `Saved ${name}.`,
+        whyTag: "WHY DRIP",
+        whyTitle: "Built Against Noisy Downloader Traps",
+        whyDesc: "Many free downloaders rely on aggressive ad networks, disguised download buttons, and endless redirects. Drip separates UI and backend cleanly with zero ads.",
+        arg1Title: "Zero Ad Clutter",
+        arg1Desc: "No pop-unders, no intrusive banners, and no fake download buttons designed to push you onto unrelated third-party sites.",
+        arg2Title: "Transparent Engineering",
+        arg2Desc: "Instead of opaque scripts, a dedicated FastAPI backend powered by yt-dlp handles metadata extraction and media delivery.",
+        arg3Title: "Clear Three-Step Flow",
+        arg3Desc: "Paste a link, inspect the preview and available formats, and download directly—backed by live server health checks.",
+        compTitle: "Drip vs. Typical Free Downloaders",
+        compSub: "What matters in a clean media tool",
+        thFeature: "Feature",
+        thDrip: "Drip",
+        thTypical: "Typical Free Downloaders",
+        row1Feat: "Ads & Pop-Ups",
+        row1Drip: "Completely ad-free",
+        row1Other: "Often pop-ups, banners & redirects",
+        row2Feat: "User Interface",
+        row2Drip: "Focused, responsive & minimal",
+        row2Other: "Cluttered with misleading baits",
+        row3Feat: "Backend Architecture",
+        row3Drip: "Dedicated FastAPI + yt-dlp on Render",
+        row3Other: "Opaque third-party scripts",
+        row4Feat: "Server Status",
+        row4Drip: "Live health check before fetching",
+        row4Other: "Often silent timeouts without feedback",
+        faq1Q: "Why does it show “server offline. please wait while we are starting it for you.”?",
+        faq1A: "Free Render instances spin down after idle periods. When you open Drip, it wakes the service automatically and polls /health until ready.",
+        faq2Q: "Are downloaded files stored permanently on the server?",
+        faq2A: "No. Temporary backend files are cleaned up after delivery, and user activity is not persisted.",
+        faq3Q: "Why is the frontend on GitHub Pages and the backend on Render?",
+        faq3A: "GitHub Pages hosts the static web UI fast and free, while Render runs the Python backend with yt-dlp and ffmpeg.",
+        faq4Q: "How should this tool be used?",
+        faq4A: "Use Drip responsibly and only for media you have rights or permission to download.",
+        footerPrefix: "Drip © Open-Source Media Tool. No data stored or transmitted. Created by"
+      }
+    };
+
+    let currentLang = "de";
+    let serverOnline = false;
+    let announcedOffline = false;
+
+    function t(key) {
+      return I18N[currentLang][key];
+    }
+
+    function updateServerUI() {
+      const dot = document.getElementById("statusDot");
+      const pillText = document.getElementById("statusPillText");
+      const banner = document.getElementById("serverBanner");
+      const bannerText = document.getElementById("serverBannerText");
+      const urlInput = document.getElementById("urlInput");
+      const fetchBtn = document.getElementById("fetchBtn");
+
+      if (serverOnline) {
+        dot.classList.add("online");
+        pillText.textContent = t("pillOnline");
+        banner.classList.add("ready");
+        bannerText.textContent = t("onlineBanner");
+        urlInput.disabled = false;
+        fetchBtn.disabled = false;
+      } else {
+        dot.classList.remove("online");
+        pillText.textContent = t("pillStarting");
+        banner.classList.remove("ready");
+        bannerText.textContent = t("offlineBanner");
+        urlInput.disabled = true;
+        fetchBtn.disabled = true;
+      }
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.title = t("pageTitle");
+
+      document.getElementById("btnDe").classList.toggle("active", lang === "de");
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (typeof I18N[lang][key] === "string") {
+          el.textContent = I18N[lang][key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (typeof I18N[lang][key] === "string") {
+          el.setAttribute("placeholder", I18N[lang][key]);
+        }
+      });
+
+      updateServerUI();
+    }
 
     function logLine(level, msg) {
       const logs = document.getElementById("terminalLogs");
@@ -800,86 +1263,80 @@
       logs.scrollTop = logs.scrollHeight;
     }
 
-    const gridBg = document.getElementById("gridBg");
-    const ambientCursor = document.getElementById("ambientCursor");
+    // 3D-Tilt, Spotlight & Scroll-Parallax
+    const gridLayer = document.getElementById("gridLayer");
+    const depthOrb = document.getElementById("depthOrb");
+    const tiltCards = Array.from(document.querySelectorAll(".tilt-3d"));
 
-    if (window.matchMedia("(pointer: fine)").matches) {
-      const tiltEls = [
-        { el: document.getElementById("hero3d"), maxDeg: 13 },
-        { el: document.getElementById("card3d"), maxDeg: 8 },
-        ...Array.from(document.querySelectorAll(".tilt-card")).map(el => ({ el, maxDeg: 10 }))
-      ];
+    let pointerX = window.innerWidth / 2;
+    let pointerY = window.innerHeight / 2;
+    let rafPending = false;
 
-      document.addEventListener("mousemove", (e) => {
-        const cx = window.innerWidth / 2;
-        const cy = window.innerHeight / 2;
-        const nx = (e.clientX - cx) / cx;
-        const ny = (e.clientY - cy) / cy;
+    function render3DFrame() {
+      rafPending = false;
+      const vw = window.innerWidth || 1;
+      const vh = window.innerHeight || 1;
+      const nx = ((pointerX - vw / 2) / (vw / 2));
+      const ny = ((pointerY - vh / 2) / (vh / 2));
+      const scrollRatio = Math.min(window.scrollY / Math.max(document.body.scrollHeight - vh, 1), 1);
 
-        ambientCursor.style.left = `${e.clientX}px`;
-        ambientCursor.style.top = `${e.clientY}px`;
-        gridBg.style.transform = `translate3d(${(-nx * 18).toFixed(1)}px, ${(-ny * 18).toFixed(1)}px, 0)`;
+      depthOrb.style.left = `${pointerX}px`;
+      depthOrb.style.top = `${pointerY}px`;
+      gridLayer.style.transform = `translate3d(${(-nx * 24).toFixed(1)}px, ${(-ny * 24 - scrollRatio * 45).toFixed(1)}px, 0)`;
 
-        tiltEls.forEach(({ el, maxDeg }) => {
-          if (!el) return;
-          const rect = el.getBoundingClientRect();
-          const mx = e.clientX - rect.left;
-          const my = e.clientY - rect.top;
-          el.style.setProperty("--mx", `${mx}px`);
-          el.style.setProperty("--my", `${my}px`);
+      tiltCards.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        const maxDeg = parseFloat(el.getAttribute("data-depth") || "10");
+        const mx = pointerX - rect.left;
+        const my = pointerY - rect.top;
+        el.style.setProperty("--mx", `${mx}px`);
+        el.style.setProperty("--my", `${my}px`);
 
-          const inside =
-            e.clientX >= rect.left &&
-            e.clientX <= rect.right &&
-            e.clientY >= rect.top &&
-            e.clientY <= rect.bottom;
+        const inViewport = rect.bottom > -80 && rect.top < vh + 80;
+        if (!inViewport) return;
 
-          const factor = inside ? 1 : 0.45;
-          const rotY = nx * maxDeg * factor;
-          const rotX = -ny * maxDeg * factor;
-          el.style.transform = `rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
-        });
-      });
+        const isHovered =
+          pointerX >= rect.left &&
+          pointerX <= rect.right &&
+          pointerY >= rect.top &&
+          pointerY <= rect.bottom;
 
-      document.addEventListener("mouseleave", () => {
-        gridBg.style.transform = "translate3d(0, 0, 0)";
-        tiltEls.forEach(({ el }) => {
-          if (el) el.style.transform = "rotateX(0deg) rotateY(0deg)";
-        });
+        const weight = isHovered ? 1 : 0.35;
+        const rotY = nx * maxDeg * weight;
+        const rotX = -ny * maxDeg * weight;
+        const lift = isHovered ? 10 : 0;
+        el.style.transform = `translate3d(0, ${-lift}px, ${lift * 2}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
       });
     }
 
-    let serverOnline = false;
-    let announcedOffline = false;
+    if (window.matchMedia("(pointer: fine)").matches) {
+      document.addEventListener("mousemove", (e) => {
+        pointerX = e.clientX;
+        pointerY = e.clientY;
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(render3DFrame);
+        }
+      });
+
+      document.addEventListener("scroll", () => {
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(render3DFrame);
+        }
+      }, { passive: true });
+    }
 
     function setServerState(online) {
+      const wasOnline = serverOnline;
       serverOnline = online;
-      const dot = document.getElementById("statusDot");
-      const pillText = document.getElementById("statusPillText");
-      const banner = document.getElementById("serverBanner");
-      const bannerText = document.getElementById("serverBannerText");
-      const urlInput = document.getElementById("urlInput");
-      const fetchBtn = document.getElementById("fetchBtn");
+      updateServerUI();
 
-      if (online) {
-        dot.classList.add("online");
-        pillText.textContent = "Server online";
-        banner.classList.add("ready");
-        bannerText.textContent = "Server online. Ready to fetch.";
-        urlInput.disabled = false;
-        fetchBtn.disabled = false;
-        logLine("info", "Render backend is online and healthy.");
-      } else {
-        dot.classList.remove("online");
-        pillText.textContent = "Server starting";
-        banner.classList.remove("ready");
-        bannerText.textContent = "server offline. please wait while we are starting it for you.";
-        urlInput.disabled = true;
-        fetchBtn.disabled = true;
-        if (!announcedOffline) {
-          announcedOffline = true;
-          logLine("warn", "server offline. please wait while we are starting it for you.");
-        }
+      if (online && !wasOnline) {
+        logLine("info", t("logOnline"));
+      } else if (!online && !announcedOffline) {
+        announcedOffline = true;
+        logLine("warn", t("logOffline"));
       }
     }
 
@@ -920,7 +1377,7 @@
       btn.disabled = true;
       resultBox.style.display = "none";
       status.className = "";
-      status.textContent = "Fetching metadata...";
+      status.textContent = t("fetchingMeta");
       logLine("info", "POST /api/info");
 
       try {
@@ -930,14 +1387,15 @@
           body: JSON.stringify({ url })
         });
         const data = await res.json();
-        if (!res.ok) throw new Error(data.detail || "Failed to fetch metadata");
+        if (!res.ok) throw new Error(data.detail || t("errMeta"));
 
         document.getElementById("thumb").src = data.thumbnail || "";
-        document.getElementById("title").textContent = data.title || "Untitled";
+        document.getElementById("title").textContent = data.title || t("untitled");
 
         const select = document.getElementById("formatSelect");
         select.innerHTML = "";
-        (data.formats || []).forEach(f => {
+        const list = data.formats || [];
+        list.forEach((f) => {
           const opt = document.createElement("option");
           opt.value = f.format_id;
           opt.textContent = f.label;
@@ -946,10 +1404,10 @@
 
         status.textContent = "";
         resultBox.style.display = "block";
-        logLine("info", `Loaded ${data.formats?.length || 0} formats.`);
+        logLine("info", t("logLoaded")(list.length));
       } catch (err) {
         status.className = "error";
-        status.textContent = "Error: " + err.message;
+        status.textContent = `Error: ${err.message}`;
         logLine("warn", err.message);
       } finally {
         btn.disabled = !serverOnline;
@@ -964,7 +1422,7 @@
 
       btn.disabled = true;
       status.className = "";
-      status.textContent = "Preparing download...";
+      status.textContent = t("preparingDl");
       logLine("info", "POST /api/download");
 
       try {
@@ -975,7 +1433,7 @@
         });
         if (!res.ok) {
           const errData = await res.json();
-          throw new Error(errData.detail || "Download failed");
+          throw new Error(errData.detail || t("errDl"));
         }
 
         const disposition = res.headers.get("Content-Disposition") || "";
@@ -989,17 +1447,19 @@
         link.click();
         URL.revokeObjectURL(link.href);
 
-        status.textContent = "Download ready!";
-        logLine("info", `Saved ${filename}`);
+        status.textContent = t("downloadDone");
+        logLine("info", t("logSaved")(filename));
       } catch (err) {
         status.className = "error";
-        status.textContent = "Error: " + err.message;
+        status.textContent = `Error: ${err.message}`;
         logLine("warn", err.message);
       } finally {
         btn.disabled = false;
       }
     }
 
+    setLanguage("de");
+    logLine("info", t("logInit"));
     checkServerHealth();
   </script>
 </body>
