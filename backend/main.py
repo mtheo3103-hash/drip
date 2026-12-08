@@ -30,6 +30,11 @@ def get_info(req: MediaRequest):
         "quiet": True,
         "no_warnings": True,
         "skip_download": True,
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["web_safari", "tv_embedded"]
+            }
+        },
     }
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -70,6 +75,11 @@ def download_media(req: MediaRequest, background_tasks: BackgroundTasks):
         "no_warnings": True,
         "outtmpl": out_tmpl,
         "format": req.format_id if req.format_id else "best[ext=mp4]/best",
+        "extractor_args": {
+            "youtube": {
+                "player_client": ["web_safari", "tv_embedded"]
+            }
+        },
     }
 
     try:
