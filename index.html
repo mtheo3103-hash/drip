@@ -346,4 +346,329 @@
       font-weight: 600;
       font-size: 15px;
       cursor: pointer;
-      box-shadow: 0 10px 2
+      box-shadow: 0 10px 24px rgba(59, 130, 246, 0.28);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .status {
+      margin-top: 14px;
+      font-size: 13.5px;
+      color: var(--muted);
+      min-height: 18px;
+    }
+
+    .error {
+      color: #f87171;
+    }
+
+    .result {
+      margin-top: 22px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+
+    .preview {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .preview img {
+      width: 128px;
+      height: 72px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #080b09;
+    }
+
+    .preview h3 {
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    select {
+      flex: 1;
+      background: rgba(6, 10, 8, 0.88);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 13px 14px;
+      border-radius: 13px;
+      font-size: 14px;
+      outline: none;
+    }
+
+    @media (max-width: 540px) {
+      .topbar { padding: 14px 18px; }
+      .card-3d { padding: 24px; }
+      .input-row, .actions, .preview { flex-direction: column; align-items: stretch; }
+      .preview img { width: 100%; height: 170px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a href="#" class="brand-logo">
+      <span class="logo-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+          <path d="M12 2.5C12 2.5 5 10.6 5 15.2C5 19.066 8.134 22.2 12 22.2C15.866 22.2 19 19.066 19 15.2C19 10.6 12 2.5 12 2.5Z" fill="#60a5fa"/>
+          <path d="M12.6 11L9.5 15.2H12L11.4 18.8L14.5 14.6H12L12.6 11Z" fill="#050806"/>
+        </svg>
+      </span>
+      <span>Drip</span>
+    </a>
+
+    <span class="server-pill">
+      <span class="dot" id="statusDot"></span>
+      <span id="statusPillText">Checking server...</span>
+    </span>
+  </header>
+
+  <section class="hero">
+    <div class="hero-3d" id="hero3d">
+      <div class="hero-spotlight"></div>
+      <div class="hero-inner">
+        <h1 class="hero-title">
+          <span class="accent-part">Dr</span><span class="white-part">ip</span>
+        </h1>
+        <p class="hero-subtitle">The Clean Ad-Free Video Downloader</p>
+      </div>
+    </div>
+
+    <button class="scroll-cta" onclick="document.getElementById('downloader').scrollIntoView()">
+      <span>to downloader</span>
+      <span>&#9662;</span>
+    </button>
+  </section>
+
+  <section class="panel-section" id="downloader">
+    <div class="card-3d" id="card3d">
+      <div class="card-spotlight"></div>
+      <div class="card-content">
+        <div class="card-header">
+          <h2>Paste Link</h2>
+          <span class="tag">Ad-Free</span>
+        </div>
+
+        <div class="server-banner" id="serverBanner">
+          <div class="spinner"></div>
+          <span id="serverBannerText">server offline. please wait while we are starting it for you.</span>
+        </div>
+
+        <div class="input-row">
+          <input id="urlInput" type="url" placeholder="https://www.youtube.com/watch?v=..." disabled />
+          <button class="action-btn" id="fetchBtn" onclick="fetchInfo()" disabled>Fetch</button>
+        </div>
+
+        <div id="status" class="status"></div>
+
+        <div id="result" class="result">
+          <div class="preview">
+            <img id="thumb" src="" alt="Thumbnail" />
+            <h3 id="title"></h3>
+          </div>
+          <div class="actions">
+            <select id="formatSelect"></select>
+            <button class="action-btn" id="dlBtn" onclick="downloadMedia()">Download</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    const API_BASE = "https://drip-api-v4i7.onrender.com";
+
+    if (window.matchMedia("(pointer: fine)").matches) {
+      const tiltTargets = [
+        { el: document.getElementById("hero3d"), strength: 8 },
+        { el: document.getElementById("card3d"), strength: 6 }
+      ];
+
+      document.addEventListener("mousemove", (e) => {
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        const nx = (e.clientX - cx) / cx;
+        const ny = (e.clientY - cy) / cy;
+
+        tiltTargets.forEach(({ el, strength }) => {
+          if (!el) return;
+          const rect = el.getBoundingClientRect();
+          const mx = e.clientX - rect.left;
+          const my = e.clientY - rect.top;
+          el.style.setProperty("--mx", `${mx}px`);
+          el.style.setProperty("--my", `${my}px`);
+          el.style.transform = `rotateX(${(-ny * strength).toFixed(2)}deg) rotateY(${(nx * strength).toFixed(2)}deg)`;
+        });
+      });
+
+      document.addEventListener("mouseleave", () => {
+        tiltTargets.forEach(({ el }) => {
+          if (el) el.style.transform = "rotateX(0deg) rotateY(0deg)";
+        });
+      });
+    }
+
+    let serverOnline = false;
+
+    function setServerState(online) {
+      serverOnline = online;
+      const dot = document.getElementById("statusDot");
+      const pillText = document.getElementById("statusPillText");
+      const banner = document.getElementById("serverBanner");
+      const bannerText = document.getElementById("serverBannerText");
+      const urlInput = document.getElementById("urlInput");
+      const fetchBtn = document.getElementById("fetchBtn");
+
+      if (online) {
+        dot.classList.add("online");
+        pillText.textContent = "Server online";
+        banner.classList.add("ready");
+        bannerText.textContent = "Server online. Ready to fetch.";
+        urlInput.disabled = false;
+        fetchBtn.disabled = false;
+      } else {
+        dot.classList.remove("online");
+        pillText.textContent = "Server starting";
+        banner.classList.remove("ready");
+        bannerText.textContent = "server offline. please wait while we are starting it for you.";
+        urlInput.disabled = true;
+        fetchBtn.disabled = true;
+      }
+    }
+
+    async function checkServerHealth() {
+      const slowHintTimer = setTimeout(() => {
+        if (!serverOnline) {
+          setServerState(false);
+        }
+      }, 1500);
+
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+        const res = await fetch(`${API_BASE}/health`, {
+          method: "GET",
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timeout);
+        clearTimeout(slowHintTimer);
+
+        if (res.ok) {
+          setServerState(true);
+          return;
+        }
+      } catch (_) {}
+
+      clearTimeout(slowHintTimer);
+      setServerState(false);
+      setTimeout(checkServerHealth, 4000);
+    }
+
+    async function fetchInfo() {
+      const url = document.getElementById("urlInput").value.trim();
+      const status = document.getElementById("status");
+      const result = document.getElementById("result");
+      const btn = document.getElementById("fetchBtn");
+
+      if (!url) return;
+      btn.disabled = true;
+      result.style.display = "none";
+      status.className = "status";
+      status.textContent = "Fetching video info...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/info`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed to fetch video info");
+
+        document.getElementById("thumb").src = data.thumbnail || "";
+        document.getElementById("title").textContent = data.title || "Untitled";
+
+        const select = document.getElementById("formatSelect");
+        select.innerHTML = "";
+        (data.formats || []).forEach(f => {
+          const opt = document.createElement("option");
+          opt.value = f.format_id;
+          opt.textContent = f.label;
+          select.appendChild(opt);
+        });
+
+        status.textContent = "";
+        result.style.display = "block";
+      } catch (err) {
+        status.className = "status error";
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = !serverOnline;
+      }
+    }
+
+    async function downloadMedia() {
+      const url = document.getElementById("urlInput").value.trim();
+      const format_id = document.getElementById("formatSelect").value;
+      const status = document.getElementById("status");
+      const btn = document.getElementById("dlBtn");
+
+      btn.disabled = true;
+      status.className = "status";
+      status.textContent = "Preparing download...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/download`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ url, format_id })
+        });
+        if (!res.ok) {
+          const errData = await res.json();
+          throw new Error(errData.detail || "Download failed");
+        }
+
+        const disposition = res.headers.get("Content-Disposition") || "";
+        const match = disposition.match(/filename="?([^"]+)"?/);
+        const filename = match ? match[1] : "drip-download.mp4";
+
+        const blob = await res.blob();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = filename;
+        link.click();
+        URL.revokeObjectURL(link.href);
+
+        status.textContent = "Done!";
+      } catch (err) {
+        status.className = "status error";
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    checkServerHealth();
+  </script>
+</body>
+</html>
